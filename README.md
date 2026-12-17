@@ -9,6 +9,15 @@
 3. 切换海表温度，观察暖水随黑潮向东北延伸的空间分布。选择墨西哥湾流比较两个大洋西侧的暖流。单个时刻的图像无法直接计算输送的总热量。
 4. 关闭名称可以观察完整粒子轨迹。复位视角返回全球总览。点击数据说明查看来源。
 
+### 洋流讲解
+
+点击地球上的洋流名称或从列表选择，弹出对应讲解。底部按钮切换到建议图层，关闭或按 Esc 保留原图层。点击顶部“洋流讲解”可重新打开，全球总览时默认讲解黑潮。点击海面仍用于固定读数。
+
+- 北海道渔场：先点黑潮，观察日本以东的暖水，再点亲潮追踪冷水。请同学找出冷暖交界，再讲营养盐、浮游生物和鱼群的关系。
+- 厄尔尼诺与渔业：先点南赤道暖流说明信风如何推动暖水西移，再点秘鲁寒流解释上升流如何补充营养盐。可追问为什么单张温度图不能判定厄尔尼诺。
+
+讲解保存在 web/stories.js，可离线使用。延伸阅读包括[日本以东的营养盐上升研究](https://pubmed.ncbi.nlm.nih.gov/39080427/)、[NOAA 厄尔尼诺与拉尼娜](https://oceanservice.noaa.gov/facts/ninonina.html)、[澳大利亚气象局洋流介绍](https://www.bom.gov.au/resources/learn-and-explore/marine-knowledge-centre/ocean-currents)和 [NASA 西边界流](https://science.nasa.gov/svs/perpetual-ocean-2-western-boundary-currents/)。
+
 ## 数据与实现
 
 - [NOAA RTOFS](https://ocean.weather.gov/Current_fcasts.php) 的 [NOMADS 目录](https://nomads.ncep.noaa.gov/pub/data/nccf/com/rtofs/prod/) 提供每日起报的全球海表预报。随附文件为 2026-12-17 00 UTC 起报的 F012，12 UTC 有效。原始链接会随 NOAA 目录轮换失效。网页使用 web/meta.json 指定的静态文件。

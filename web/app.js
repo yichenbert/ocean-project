@@ -1,3 +1,4 @@
+import {stories} from './stories.js'
 import * as T from './three.js'
 const $=id=>document.getElementById(id), stage=$('stage')
 function icon(el,name){el.style.setProperty('--icon','url(icons/'+name+'.svg)')}
@@ -196,6 +197,34 @@ const tags=routes.map(([name,x,y],i)=>{
  stage.append(el)
  return {el,pos:new T.Vector3().setFromSphericalCoords(1,(90-y)*rad,(90+x)*rad)}
 })
+const story=$('story')
+function explain(){
+ const [name]=routes[select.selectedIndex-1]
+ const [question,body,task,target]=stories[name]
+ $('currentName').textContent=name
+ $('question').textContent=question
+ $('explanation').textContent=body
+ $('observation').textContent=task
+ $('observe').textContent='在地图上看'+$(target).textContent
+ $('observe').onclick=()=>{
+  story.close()
+  layer(target==='heat')
+  stage.scrollIntoView({block:'nearest'})
+ }
+ story.showModal()
+ story.scrollTop=0
+}
+$('dismiss').onclick=()=>story.close()
+function openStory(name){
+ const index=routes.findIndex(route=>route[0]===name)
+ if(index<0)return
+ select.selectedIndex=index+1
+ select.onchange()
+}
+$('reopen').onclick=()=>{
+ if(select.selectedIndex)explain()
+ else openStory('黑潮')
+}
 select.onchange=()=>{
  const route=routes[select.selectedIndex-1]
  focusRoute(route)
@@ -205,6 +234,7 @@ select.onchange=()=>{
  $('desc').textContent=route?route[3]+' 高亮带为大致路径示意。':''
  tags.forEach(({el},i)=>el.classList.toggle('selected',select.selectedIndex===i+1))
  if(route&&!manualZoom){zoom=1.25;resize()}
+ if(route)explain()
  dirty=true
 }
 $('reset').onclick=()=>{
@@ -345,4 +375,6 @@ function frame(now){
  renderer.render(scene,camera)
  if(dirty){updateTags();updateMarker();read();dirty=false}
 }
+$('reopen').disabled=false
+openStory(new URLSearchParams(location.search).get('story'))
 frame(0)

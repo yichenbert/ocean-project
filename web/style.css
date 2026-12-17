@@ -68,3 +68,12 @@ input[type=range]{width:65px}.hint{display:none}.tag{font-size:11px}section:nth-
 #marker{position:absolute;z-index:2;pointer-events:none;width:0;height:0}
 #marker svg{position:absolute;left:-10px;top:-13px;filter:drop-shadow(0 1px 3px #001020)}
 #unpin{margin-left:auto;color:var(--a);font:13px sans-serif;padding:3px 8px;background:#143c50}
+#reopen{background:var(--a);color:#062238;font-weight:600}
+@media(max-width:440px){header{gap:5px}header button{padding:8px;font-size:13px}header button i{display:none}}
+#currentName,.task .line{color:var(--a);font-weight:600}
+#question{clear:both;color:white;font-size:21px;line-height:1.45;margin:15px 0 10px}
+#explanation{font-size:16px;color:#d6e4f4;margin:0 0 18px}
+.task{background:#16344a;border-radius:12px;padding:14px 16px;color:#cee5fa}
+.task .line{margin-bottom:4px}
+#observe{float:none;margin-top:20px;width:100%;background:var(--a);color:#062238;font-weight:600}
+@media(max-width:520px){#story{padding:18px}#question{font-size:18px}#explanation{font-size:15px}}
