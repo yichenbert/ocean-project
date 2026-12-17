@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海流图谱 · Ocean Atlas</title><link rel="stylesheet" href="style.css">
+<header><svg width="42" height="42" viewBox="0 0 42 42"><clipPath id="disc"><circle cx="21" cy="21" r="20"/></clipPath><g clip-path="url(#disc)" fill="none" stroke="#52e1f7" stroke-width="4"><path d="M-2 16 Q7 -1 21 7 T44 4 M-2 24 Q7 7 21 15 T44 12 M-2 32 Q7 15 21 23 T44 20 M-2 40 Q7 23 21 31 T44 28 M-2 48 Q7 31 21 39 T44 36"/></g></svg>
+<b>海流图谱</b><strong>OCEAN ATLAS</strong><span class="space"></span><span class="status">NOAA RTOFS</span><button onclick="detailsBox.showModal()"><i data-i="info"></i>数据说明</button></header>
+<main><div id="stage"><div id="marker" hidden aria-hidden="true">
+<svg width="56" height="26" viewBox="-10 -13 56 26">
+<path id="direction" d="M5 -2 H25 V-8 L41 0 25 8 V2 H5Z" fill="#ffdf68" stroke="#102339" stroke-width="1.6" stroke-linejoin="round"/>
+<circle r="6" fill="#102339" stroke="white" stroke-width="2"/><circle r="3" fill="#ffdf68"/>
+</svg></div><div id="loading">正在载入全球海流场…</div></div>
+<div class="toolbar card"><button id="toggle" title="暂停动画"><i data-i="pause"></i></button><span>动画速度</span><input type="range" min="0.25" max="2" step=".25" value="1" aria-label="动画速度" id="rate"><output id="factor">1.0×</output><em></em><button id="out" title="缩小"><i data-i="minus"></i></button><button id="inside" title="放大"><i data-i="plus"></i></button><em></em><button id="reset" title="复位视角"><i data-i="rotate-ccw"></i>复位视角</button></div>
+<aside>
+<section class="card"><h2><i data-i="layers"></i>环境图层</h2>
+<div class="tabs"><button id="flow" class="active">海流速度</button><button id="heat">海表温度</button></div>
+<div class="line"><span id="metric">流速</span><small id="unit">m/s</small></div><div id="bar"></div><div id="ticks"></div>
+<hr><div class="line">主要洋流</div><select id="currents" aria-label="主要洋流"><option>全球总览</option></select><div id="desc"></div>
+<label>洋流名称<input type="checkbox" id="names" checked></label>
+</section>
+<section class="card"><h2><i data-i="locate-fixed"></i><span id="locationTitle">位置读数</span><button hidden id="unpin">取消固定</button></h2>
+<div id="readout"></div><hr>
+<div class="line"><i data-i="clock"></i>预报有效时间</div><time></time>
+</section>
+<footer>NOAA RTOFS 模式预报 · 粒子轨迹为示意</footer>
+</aside>
+<div class="hint"><i data-i="mouse"></i>拖动旋转　·　滚轮缩放　·　悬停查看　·　点击固定读数</div></main>
+<dialog id="detailsBox"><button onclick="detailsBox.close()" aria-label="关闭"><i data-i="x"></i></button><h2>数据说明</h2>
+<p>海表流速、流向与水温来自 <a href="https://ocean.weather.gov/Current_fcasts.php" target="_blank">NOAA RTOFS</a> 全球海洋模式的<a id="source" target="_blank">预报文件</a>。页面读取本地快照，时间采用 UTC。这些数值是模式预报，并非实时实测。</p>
+<p id="method"></p><p>点击固定读数后，箭头显示该点在预报时刻的海流去向。流向按正北为 0° 顺时针计算，表示水流去向。U 向东为正，V 向北为正。粒子在同一时刻的流场上加速移动，拖尾、亮度和动画速度仅用于展示。色带两端的数值包含超出范围的值。</p>
+<p>洋流标注和冷暖性质概括典型路径，参考 <a href="https://oceancurrents.rsmas.miami.edu/" target="_blank">迈阿密大学 Ocean Surface Currents</a>。局地涡旋可能与总体流向不同。陆地底图来自 <a href="https://www.naturalearthdata.com/" target="_blank">Natural Earth</a>。仅供教学演示。</p></dialog>
+<script type="module" src="app.js"></script></html>
