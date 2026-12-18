@@ -1,1 +1,53 @@
-{"file": "20261217-12.bin", "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/rtofs/prod/rtofs.20261217/rtofs_glo_2ds_f012_prog.nc", "time": "2026-12-17  12:00 UTC"}
+{
+  "file": "20261217-12.bin",
+  "time": "2026-12-17 12:00 UTC",
+  "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/rtofs/prod/rtofs.20261217/rtofs_glo_2ds_f012_prog.nc",
+  "cycle": "2026-12-17 00:00 UTC",
+  "frames": [
+    {
+      "file": "20261217-00.bin",
+      "sha256": "2d9ae386038fc198008d37e8baa782cfbdc48b501af1dedc67c31802ed3dace7",
+      "hour": 0,
+      "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/rtofs/prod/rtofs.20261217/rtofs_glo_2ds_f000_prog.nc",
+      "time": "2026-12-17 00:00 UTC",
+      "salt": "20261217-00.sss.bin",
+      "saltSha256": "c593d106ee26019e96e139c17abdce640cf2f3a564e41826c709a0bbbb8cb1e7"
+    },
+    {
+      "file": "20261217-12.bin",
+      "sha256": "894ff495a602a68261a9689ef6ec1960e9114e9733f4184cbdf31972347f4836",
+      "hour": 12,
+      "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/rtofs/prod/rtofs.20261217/rtofs_glo_2ds_f012_prog.nc",
+      "time": "2026-12-17 12:00 UTC",
+      "salt": "20261217-12.sss.bin",
+      "saltSha256": "ca8eaea2f385f28733d7d0270103c48b2742fd78057774776d2a54647101a50f"
+    },
+    {
+      "file": "20261218-00.bin",
+      "sha256": "f5128406af57c02a8bc8a1b0dec5214f5f4e9f20ac4f2053f7a1d48451c9dd44",
+      "hour": 24,
+      "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/rtofs/prod/rtofs.20261217/rtofs_glo_2ds_f024_prog.nc",
+      "time": "2026-12-18 00:00 UTC",
+      "salt": "20261218-00.sss.bin",
+      "saltSha256": "5d69576873cb4750a15ad6cce4e5db4a049d573428adfde2d5677a4c634ba4e1"
+    },
+    {
+      "file": "20261218-12.bin",
+      "sha256": "3e51c68c6bb18206ab14a92e315f5bdd6c49240e7a1a1db49af68eade1ebca6c",
+      "hour": 36,
+      "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/rtofs/prod/rtofs.20261217/rtofs_glo_2ds_f036_prog.nc",
+      "time": "2026-12-18 12:00 UTC",
+      "salt": "20261218-12.sss.bin",
+      "saltSha256": "1df06cb44e246193d9e19a937fe7248cd30637518eac0f62c0764e961b061097"
+    },
+    {
+      "file": "20261219-00.bin",
+      "sha256": "9f10f0bc895daf7ca7f9bb4f94e936128ccdf92a0c04cb5d8607ccb2b8a56c4c",
+      "hour": 48,
+      "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/rtofs/prod/rtofs.20261217/rtofs_glo_2ds_f048_prog.nc",
+      "time": "2026-12-19 00:00 UTC",
+      "salt": "20261219-00.sss.bin",
+      "saltSha256": "edb260dd8c341832b1e6874b2c307cea8cc1aff43d5853eab82f52b2cd483013"
+    }
+  ]
+}

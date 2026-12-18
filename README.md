@@ -1,5 +1,29 @@
 # 海流图谱 · 第 8 组 C07
 
+## 项目目标
+
+让学生在没有网络和编程环境的教室里，双击打开海流图谱，选择两个海域，用同一批次的真实模式预报比较流速、流向、水温和盐度，并通过沿线剖面与不同时刻的读数解释观察到的差异。
+
+**课堂验收**　打开「课堂探究」中的「黑潮与亲潮」，请学生找出两点间水温下降最快的区段，切换预报时刻复核，并导出 CSV 记录依据。沿途经过陆地或缺测网格时，曲线会断开。
+
+**48 小时预报**　收录 2026-12-17 00 UTC 起报的 F000、F012、F024、F036、F048。时间轴每隔 12 小时提供一个预报时刻，默认显示 F012。切换时保留视角、图层和取样位置。
+
+| 有效时间（UTC） | 日本东岸 A 点水温 | 北海道以东 B 点水温 | B − A |
+| --- | ---: | ---: | ---: |
+| 12 月 17 日 00 时 | 22.81 °C | 7.96 °C | −14.85 °C |
+| 12 月 17 日 12 时 | 23.16 °C | 8.07 °C | −15.09 °C |
+| 12 月 18 日 00 时 | 23.07 °C | 8.08 °C | −14.99 °C |
+| 12 月 18 日 12 时 | 22.68 °C | 8.05 °C | −14.63 °C |
+| 12 月 19 日 00 时 | 22.71 °C | 7.93 °C | −14.78 °C |
+
+在「黑潮与亲潮」案例中，A 点位于 141°E、35°N，B 点位于 149°E、42°N。点击「时次变化」可比较两个固定位置随时间的变化，点击「沿线剖面」可查看一个时刻沿途的空间差异。图中的连线只辅助读图，不代表中间时刻也有预报数据。
+
+## 快速启动
+
+- **单文件版**　双击 `dist/OceanAtlas.html`，用新版 Chrome 打开。无需 Python 和网络。
+- **本地服务版**　解压 `dist/OceanAtlas.zip` 或使用源码目录。浏览器缺少 WebGL 2 时自动切换到平面地图，也可在网址后加 `?map=flat`。
+- **重新打包**　运行 `python3 package_atlas.py` 生成以上两份文件。服务版更新数据后要重新打包，单文件版才会包含新数据。
+
 使用 Python 3 在项目目录运行 `python3 server.py`，然后在支持 WebGL 2 的浏览器中访问 http://127.0.0.1:8765/ 。端口占用时可改用 `python3 server.py 8800` 并访问对应端口。终端按 Ctrl+C 停止。所有运行资源均已打包，演示无需联网或安装第三方 Python 包。由于使用 ES 模块和二进制数据，请通过本地服务访问。
 
 ## 课堂演示
@@ -20,17 +44,24 @@
 
 ## 数据与实现
 
-- [NOAA RTOFS](https://ocean.weather.gov/Current_fcasts.php) 的 [NOMADS 目录](https://nomads.ncep.noaa.gov/pub/data/nccf/com/rtofs/prod/) 提供每日起报的全球海表预报。随附文件为 2026-12-17 00 UTC 起报的 F012，12 UTC 有效。原始链接会随 NOAA 目录轮换失效。网页使用 web/meta.json 指定的静态文件。
+- [NOAA RTOFS](https://ocean.weather.gov/Current_fcasts.php) 的 [NOMADS 目录](https://nomads.ncep.noaa.gov/pub/data/nccf/com/rtofs/prod/) 提供每日起报的全球海表预报。随附预报有效时间从 2026-12-17 00 UTC 至 2026-12-19 00 UTC。原始链接会随 NOAA 目录轮换失效。网页使用 web/meta.json 指定的静态文件。
 - update.py 读取 NetCDF 经纬度，将同一 0.25° 方格内的 u_velocity、v_velocity、sst 分别求平均。二进制从西北角开始逐行，1440 × 720，每格依次为三个小端有符号 16 位整数，单位为毫米/秒、毫米/秒、百分之一摄氏度。-32768 表示缺测。流速是平均向量的模。沿岸、极区及小尺度涡旋存在误差。
-- Three.js 球体采用正交相机，射线相交后按 UV 取样。离屏 Canvas 以同一静态场推进粒子，随纬度修正经度步长并对高速区做非线性缩放。动画倍率只控制更新频率。真实海水并不按演示速度移动。洋流标注为示意，参考 [Ocean Surface Currents](https://oceancurrents.rsmas.miami.edu/)。
+- 海表盐度单独保存在 .sss.bin 中，每格为小端 16 位有符号整数，单位为 0.01 PSU。
+- Three.js 球体采用正交投影，屏幕坐标反算到经纬度取样。WebGL 使用实例化线段和离屏纹理推进粒子，随纬度修正经度步长并对高速区做非线性缩放。粒子倍率只控制演示速度。真实海水并不按演示速度移动。洋流标注为示意，参考 [Ocean Surface Currents](https://oceancurrents.rsmas.miami.edu/)。
 - land.png 由 Natural Earth 1:50m 陆地轮廓（world-atlas）和 [阴影地形](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/) 合成。红色通道为陆地掩膜，绿色通道为地形。Three.js 与 Lucide 授权文件随附。
 
 ## 可选更新
 
-有网络和 curl 时执行以下命令。脚本依次尝试最近三个 UTC 日期的 F012，每个原始文件约 149 MB。下载失败保留现有快照。成功后刷新浏览器即可。也可执行 `.venv/bin/python update.py 本地文件路径` 处理同格式 F012 文件。
+有网络和 curl 时执行以下命令。脚本依次尝试最近三个 UTC 日期的预报，每个原始文件约 149 MiB。下载失败保留现有快照。成功后刷新浏览器即可。也可执行 `.venv/bin/python update.py 本地文件路径` 处理同格式 F012 文件。
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install numpy netCDF4
-.venv/bin/python update.py
+.venv/bin/python update.py --hours 0,12,24,36,48
 ```
+
+以上命令更新完整的 48 小时时间轴。省略 `--hours` 时仅下载 F012，页面会切换为单时刻模式。若有同一批次的原始文件，可按顺序在命令后追加对应的本地文件路径。整批校验完成后才切换目录。
+
+## 开发验证
+
+在源码目录运行 `npm ci` 安装开发依赖。用 `npx playwright install chromium` 准备测试浏览器，或将 `CHROMIUM` 设为本机浏览器可执行文件路径。运行 `npm test` 执行地图、讲解、数据对比、故障恢复、触控及离线包检查，运行 `npm run perf` 记录本机性能。

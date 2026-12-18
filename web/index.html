@@ -1,38 +1,219 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>海流图谱 · Ocean Atlas</title><link rel="stylesheet" href="style.css?v=stories2">
-<header><svg width="42" height="42" viewBox="0 0 42 42"><clipPath id="disc"><circle cx="21" cy="21" r="20"/></clipPath><g clip-path="url(#disc)" fill="none" stroke="#52e1f7" stroke-width="4"><path d="M-2 16 Q7 -1 21 7 T44 4 M-2 24 Q7 7 21 15 T44 12 M-2 32 Q7 15 21 23 T44 20 M-2 40 Q7 23 21 31 T44 28 M-2 48 Q7 31 21 39 T44 36"/></g></svg>
-<b>海流图谱</b><strong>OCEAN ATLAS</strong><span class="space"></span><span class="status">NOAA RTOFS</span><button id="reopen" disabled>洋流讲解</button><button onclick="detailsBox.showModal()"><i data-i="info"></i>数据说明</button></header>
-<main><div id="stage"><div id="marker" hidden aria-hidden="true">
-<svg width="56" height="26" viewBox="-10 -13 56 26">
-<path id="direction" d="M5 -2 H25 V-8 L41 0 25 8 V2 H5Z" fill="#ffdf68" stroke="#102339" stroke-width="1.6" stroke-linejoin="round"/>
-<circle r="6" fill="#102339" stroke="white" stroke-width="2"/><circle r="3" fill="#ffdf68"/>
-</svg></div><div id="loading">正在载入全球海流场…</div></div>
-<div class="toolbar card"><button id="toggle" title="暂停动画"><i data-i="pause"></i></button><span>动画速度</span><input type="range" min="0.25" max="2" step=".25" value="1" aria-label="动画速度" id="rate"><output id="factor">1.0×</output><em></em><button id="out" title="缩小"><i data-i="minus"></i></button><button id="inside" title="放大"><i data-i="plus"></i></button><em></em><button id="reset" title="复位视角"><i data-i="rotate-ccw"></i>复位视角</button></div>
-<aside>
-<section class="card"><h2><i data-i="layers"></i>环境图层</h2>
-<div class="tabs"><button id="flow" class="active">海流速度</button><button id="heat">海表温度</button></div>
-<div class="line"><span id="metric">流速</span><small id="unit">m/s</small></div><div id="bar"></div><div id="ticks"></div>
-<hr><div class="line">主要洋流</div><select id="currents" aria-label="主要洋流"><option>全球总览</option></select><div id="desc"></div>
-<label>洋流名称<input type="checkbox" id="names" checked></label>
-</section>
-<section class="card"><h2><i data-i="locate-fixed"></i><span id="locationTitle">位置读数</span><button hidden id="unpin">取消固定</button></h2>
-<div id="readout"></div><hr>
-<div class="line"><i data-i="clock"></i>预报有效时间</div><time></time>
-</section>
-<footer>NOAA RTOFS 模式预报 · 粒子轨迹为示意</footer>
-</aside>
-<div class="hint"><i data-i="mouse"></i>拖动旋转　·　滚轮缩放　·　点洋流名称看讲解　·　点击固定读数</div></main>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060f1b">
+  <title>海流图谱 · Ocean Atlas</title>
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="land.png" as="image">
+  <link rel="modulepreload" href="three.js">
+  <link rel="modulepreload" href="globe.js">
+  <link rel="preload" href="icons/x.svg" as="image">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="logo.svg" width="42" height="42" alt="">
+    <div><h1>海流图谱</h1><span>OCEAN ATLAS</span></div>
+  </div>
+  <div class="source-name">NOAA RTOFS <span>模式预报</span></div>
+  <nav aria-label="课堂工具">
+    <button id="lessons" class="primary" disabled><i data-i="flask-conical"></i>课堂探究</button>
+    <button id="reopen" disabled><i data-i="book-open"></i>洋流讲解</button>
+    <button id="info" aria-label="数据说明"><i data-i="info"></i><span>数据说明</span></button>
+  </nav>
+</header>
+<main id="atlas" aria-busy="true">
+  <div id="map">
+    <div id="stage">
+      <canvas id="earth" tabindex="0" aria-label="交互式海流地图" aria-describedby="mapHelp"></canvas>
+      <svg id="pathOverlay" aria-hidden="true"><path id="arc"></path></svg>
+      <div id="tags"></div>
+      <div id="marker" class="marker" hidden aria-hidden="true">
+        <svg width="60" height="26" viewBox="-10 -13 60 26">
+          <path class="direction" d="M5 -2.3H25V-7.8L42 0 25 7.8V2.3H5Z"/>
+          <circle r="6"/><circle class="dot" r="3"/>
+        </svg>
+        <span>A</span>
+      </div>
+      <div id="loading" role="status"><span class="spinner"></span>正在载入全球海流场…</div>
+      <div id="failure" hidden role="alert">
+        <h2>暂时无法显示地图</h2>
+        <p id="reason"></p>
+        <button id="retry" class="primary"><i data-i="refresh-cw"></i>重新载入</button>
+      </div>
+      <div class="map-status" aria-hidden="true">
+        <svg width="42" height="48" viewBox="0 0 42 48">
+          <text x="21" y="10">N</text>
+          <path d="M13 14 A17 17 0 1 0 29 14" fill="none" stroke="currentColor" opacity=".32"/>
+          <path d="M21 13 15.5 34 21 30 26.5 34Z" fill="#66e7e1"/>
+          <path d="M21 30 15.5 34 21 41 26.5 34Z" fill="currentColor" opacity=".7"/>
+        </svg>
+        <div><div id="mode">视图中心</div><div id="center"></div></div>
+      </div>
+      <div id="mission" hidden>
+        <h3><i data-i="flask-conical"></i><span id="missionTitle"></span></h3>
+        <p id="missionText"></p>
+        <button id="hideMission" aria-label="隐藏观察问题" title="隐藏观察问题"><i data-i="x"></i></button>
+      </div>
+      <div class="map-buttons">
+        <button id="fullscreen" title="全屏演示" aria-label="全屏演示"><i data-i="maximize"></i></button>
+      </div>
+      <div id="mapNotice" role="status" hidden></div>
+    </div>
+    <div class="toolbar" role="group" aria-label="地图控制">
+      <button id="toggle" title="暂停动画" aria-label="暂停动画"><i data-i="pause"></i></button>
+      <label for="rate">粒子速度</label>
+      <input type="range" min=".25" max="2" step=".25" value="1" aria-label="动画速度" id="rate">
+      <output id="factor" for="rate">1.0×</output>
+      <span class="divider"></span>
+      <button id="out" title="缩小" aria-label="缩小"><i data-i="minus"></i></button>
+      <span id="zoom">100%</span>
+      <button id="inside" title="放大" aria-label="放大"><i data-i="plus"></i></button>
+      <span class="divider"></span>
+      <button id="reset" title="复位视角" aria-label="复位视角"><i data-i="rotate-ccw"></i><span>复位视角</span></button>
+    </div>
+    <div class="hint" id="mapHelp">
+      <i data-i="mouse"></i><span>拖动旋转</span><span>滚轮缩放</span><span>点击固定读数</span><span>点洋流名称看讲解</span>
+      <button id="keys" title="快捷键" aria-label="快捷键"><i data-i="keyboard"></i></button>
+    </div>
+  </div>
+  <aside aria-label="图谱控制与数据">
+    <section class="card" id="environment">
+      <div id="layers">
+        <h2><i data-i="layers"></i>环境图层</h2>
+        <div class="tabs" role="group" aria-label="环境图层">
+          <button id="flow" class="active" aria-pressed="true"><i data-i="waves"></i>海流速度</button>
+          <button id="heat" aria-pressed="false"><i data-i="thermometer"></i>海表温度</button>
+          <button id="salt" aria-pressed="false"><i data-i="droplets"></i>海表盐度</button>
+        </div>
+        <div class="legend">
+          <div class="legend-name"><span id="metric">流速</span> <span id="unit">m/s</span></div>
+          <div class="scale">
+            <div id="bar"><b id="needle" hidden></b><b id="needleB" hidden></b></div>
+            <div id="ticks"></div>
+          </div>
+        </div>
+      </div>
+      <div id="routes">
+        <div class="row">
+          <label for="currents">主要洋流</label>
+          <label class="switch">名称<input type="checkbox" id="names" checked aria-label="洋流名称"></label>
+          <label class="switch">经纬网<input type="checkbox" id="lines" checked></label>
+        </div>
+        <div class="row">
+          <select id="currents" aria-label="主要洋流"><option value="">全球总览</option></select>
+          <button id="clearRoute" hidden title="取消高亮，保留视角" aria-label="取消洋流高亮"><i data-i="x"></i></button>
+        </div>
+        <p id="desc"></p>
+      </div>
+    </section>
+    <section class="card" id="probe">
+      <div class="row probe-header">
+        <h2><i data-i="locate-fixed"></i><span id="locationTitle">位置读数</span></h2>
+        <button id="unpin" hidden>取消固定</button>
+        <button id="compare" aria-pressed="false"><i data-i="arrow-left-right"></i><span>双点对比</span></button>
+      </div>
+      <div id="readout"></div>
+      <div id="probeActions" class="row" hidden>
+        <button id="profile"><i data-i="chart-spline"></i>沿线剖面</button>
+        <button id="timeSeries"><i data-i="clock"></i>时次变化</button>
+        <button id="export"><i data-i="download"></i>导出 CSV</button>
+      </div>
+    </section>
+    <section class="card" id="forecast">
+      <div class="row">
+        <h2><i data-i="clock"></i>预报时刻</h2>
+        <time id="validTime"></time>
+      </div>
+      <div class="row steps" id="steps" hidden>
+        <button id="earlier" aria-label="上一时次" title="上一时次"><i data-i="chevron-left"></i></button>
+        <div id="timeline" role="group" aria-label="切换预报时刻（UTC）"></div>
+        <button id="later" aria-label="下一时次" title="下一时次"><i data-i="chevron-right"></i></button>
+      </div>
+      <div id="forecastStatus" role="status"></div>
+    </section>
+    <footer>NOAA RTOFS 模式预报<span>·</span>粒子轨迹与高亮路径为示意</footer>
+  </aside>
+</main>
 <dialog id="story" aria-labelledby="question">
-<button id="dismiss" aria-label="关闭讲解" autofocus><i data-i="x"></i></button>
-<div id="currentName"></div>
-<h2 id="question"></h2>
-<p id="explanation"></p>
-<div class="task"><div class="line"><i data-i="locate-fixed"></i>地图观察</div><div id="observation"></div></div>
-<button id="observe"></button>
+  <div class="dialog-head">
+    <div class="kicker"><i data-i="book-open"></i><span id="currentName"></span></div>
+    <button id="dismiss" aria-label="关闭讲解" autofocus data-close><i data-i="x"></i></button>
+  </div>
+  <h2 id="question"></h2>
+  <p id="explanation"></p>
+  <div class="task"><h3><i data-i="locate-fixed"></i>地图观察</h3><div id="observation"></div></div>
+  <div class="dialog-actions">
+    <button id="related" hidden>对比示例</button>
+    <button id="observe" class="primary"></button>
+  </div>
 </dialog>
-<dialog id="detailsBox"><button onclick="detailsBox.close()" aria-label="关闭"><i data-i="x"></i></button><h2>数据说明</h2>
-<p>海表流速、流向与水温来自 <a href="https://ocean.weather.gov/Current_fcasts.php" target="_blank">NOAA RTOFS</a> 全球海洋模式的<a id="source" target="_blank">预报文件</a>。页面读取本地快照，时间采用 UTC。这些数值是模式预报，并非实时实测。</p>
-<p id="method"></p><p>点击固定读数后，箭头显示该点在预报时刻的海流去向。流向按正北为 0° 顺时针计算，表示水流去向。U 向东为正，V 向北为正。粒子在同一时刻的流场上加速移动，拖尾、亮度和动画速度仅用于展示。色带两端的数值包含超出范围的值。</p>
-<p>洋流标注和冷暖性质概括典型路径，参考 <a href="https://oceancurrents.rsmas.miami.edu/" target="_blank">迈阿密大学 Ocean Surface Currents</a>。局地涡旋可能与总体流向不同。陆地底图来自 <a href="https://www.naturalearthdata.com/" target="_blank">Natural Earth</a>。仅供教学演示。</p></dialog>
-<script type="module" src="app.js?v=stories2"></script></html>
+<dialog id="lab" aria-labelledby="labTitle">
+  <div class="dialog-head">
+    <h2 id="labTitle"><i data-i="flask-conical"></i>课堂探究</h2>
+    <button aria-label="关闭课堂探究" autofocus data-close><i data-i="x"></i></button>
+  </div>
+  <p>选一个问题，地图会标出 A、B 两点。比较读数后，可查看沿线剖面或切换预报时刻。</p>
+  <div id="examples"></div>
+</dialog>
+<dialog id="analysis" aria-labelledby="chartTitle">
+  <div class="dialog-head">
+    <h2 id="chartTitle"></h2>
+    <button aria-label="关闭图表" autofocus data-close><i data-i="x"></i></button>
+  </div>
+  <p id="chartContext"></p>
+  <div class="chart-tabs" role="group" aria-label="图表指标"></div>
+  <div id="plot"></div>
+  <input id="scan" aria-label="沿线取样位置" type="range" min="0" step="1">
+  <div id="chartReadout"></div>
+  <div class="dialog-actions">
+    <p id="chartNote"></p>
+    <button id="saveChart"><i data-i="download"></i>导出 CSV</button>
+  </div>
+</dialog>
+<dialog id="detailsBox" aria-labelledby="dataTitle">
+  <div class="dialog-head">
+    <h2 id="dataTitle"><i data-i="info"></i>数据说明</h2>
+    <button aria-label="关闭数据说明" autofocus data-close><i data-i="x"></i></button>
+  </div>
+  <h3>模式预报</h3>
+  <p>本图使用 <a href="https://ocean.weather.gov/Current_fcasts.php" target="_blank" rel="noopener">NOAA RTOFS</a> 全球海洋模式的本地快照。时间均为 UTC，北京时间为 UTC 加 8 小时。<a id="source" target="_blank" rel="noopener">查看当前预报源文件</a>（约 149 MiB，目录会轮换）。</p>
+  <p id="method"></p>
+  <h3>如何读图</h3>
+  <p>网格分辨率为 0.25° × 0.25°。先分别平均有效的东向速度 U 和北向速度 V，再求合速度。箭头表示水流去向，正北为 0°，顺时针计角。水温以 °C 表示，海表盐度沿用源文件的 PSU 标记。</p>
+  <p>色带两端包含超出范围的值，明暗还受球面光照和路径高亮影响。请以取样读数为准。双点差值按 B 减 A 计算，流速差使用未舍入的合速度。粒子在所选时刻的流场上加速移动，调速不改变预报时间，不能据此推算航行时间。</p>
+  <h3>使用范围</h3>
+  <p>洋流名称和高亮带概括典型路径，局部涡旋可能与总体流向不同。沿海与高纬区域有简化，缺测位置不参与对比。球面距离按平均地球半径估算。仅供教学演示。</p>
+  <p>洋流参考 <a href="https://oceancurrents.rsmas.miami.edu/" target="_blank" rel="noopener">Ocean Surface Currents</a>，陆地和地形来自 <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>。</p>
+</dialog>
+<dialog id="shortcuts" aria-labelledby="keysTitle">
+  <div class="dialog-head">
+    <h2 id="keysTitle"><i data-i="keyboard"></i>地图快捷键</h2>
+    <button aria-label="关闭快捷键说明" autofocus data-close><i data-i="x"></i></button>
+  </div>
+  <p>点地图或按 Tab 聚焦地图后使用以下按键。</p>
+  <dl>
+    <dt>旋转地图</dt><dd>方向键</dd>
+    <dt>缩放地图</dt><dd>＋ / −</dd>
+    <dt>固定中心读数或选对比点</dt><dd>Enter</dd>
+    <dt>播放或暂停粒子</dt><dd>空格</dd>
+    <dt>切换速度、温度、盐度</dt><dd>1 / 2 / 3</dd>
+    <dt>切换预报时刻</dt><dd>[ / ]</dd>
+    <dt>复位视角</dt><dd>R</dd>
+    <dt>退出对比或取消固定</dt><dd>Esc</dd>
+  </dl>
+</dialog>
+<script>
+  if (location.protocol === 'file:' && !document.documentElement.hasAttribute('data-portable')) {
+    document.getElementById('loading').hidden = true
+    document.getElementById('failure').hidden = false
+    document.getElementById('reason').textContent = '请在项目目录运行 python3 server.py，然后打开 http://127.0.0.1:8765/ 。'
+    document.getElementById('retry').hidden = true
+  }
+</script>
+</body>
+</html>
